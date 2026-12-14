@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100b24">
+<title>2almas AI</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#100b24;
+ color:white;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+ padding:20px;
+}
+main{max-width:460px;margin:auto}
+header{text-align:center;padding:25px 0}
+.avatar{
+ width:115px;height:115px;margin:auto;
+ border-radius:50%;
+ display:grid;place-items:center;
+ font-size:55px;
+ background:linear-gradient(135deg,#9333ea,#2563eb);
+ box-shadow:0 0 35px #9333ea88;
+}
+h1{letter-spacing:6px;margin:18px 0 5px}
+.sub{color:#c4b5fd;font-size:12px}
+.panel{
+ background:#211a3b;
+ border:1px solid #514477;
+ border-radius:18px;
+ padding:17px;margin:14px 0;
+}
+label{
+ display:block;color:#c4b5fd;
+ font-size:13px;margin:12px 0 7px;
+}
+select,input{
+ width:100%;padding:13px;
+ border-radius:10px;
+ background:#100b24;color:white;
+ border:1px solid #65558d;
+ font-size:16px;
+}
+button{
+ padding:14px;border:0;
+ border-radius:12px;
+ font-weight:bold;font-size:15px;
+ cursor:pointer;
+}
+.primary{
+ background:#a855f7;color:white;
+ width:100%;margin-top:12px;
+}
+.secondary{
+ background:#382957;color:white;flex:1;
+}
+.row{display:flex;gap:10px;margin-top:12px}
+#status{
+ text-align:center;color:#86efac;
+ font-size:13px;
+}
+#chat{
+ min-height:100px;max-height:230px;
+ overflow:auto;line-height:1.5;
+}
+.msg{
+ padding:9px;margin:7px 0;
+ border-radius:10px;background:#30264d;
+}
+.small{
+ text-align:center;color:#a99cc5;
+ font-size:11px;
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<header>
+ <div class="avatar">💜</div>
+ <h1>2ALMAS</h1>
+ <div class="sub">YOUR PERSONAL VIRTUAL COMPANION</div>
+</header>
+
+<section class="panel">
+
+ <label>Conversation language</label>
+ <select id="language">
+  <option value="en-US">English</option>
+  <option value="fr-FR">Français</option>
+  <option value="es-ES">Español</option>
+  <option value="pt-BR">Português</option>
+  <option value="ar-SA">العربية</option>
+ </select>
+
+ <label>Assistant voice</label>
+ <select id="voice">
+  <option value="">Automatic device voice</option>
+ </select>
+
+ <label>Talk or type to 2almas</label>
+ <input id="message"
+ placeholder="Write your message...">
+
+ <button class="primary" id="send">
+ Send message
+ </button>
+
+ <div class="row">
+  <button class="secondary" id="listen">
+   🎙️ Speak
+  </button>
+  <button class="secondary" id="stop">
+   🔇 Stop
+  </button>
+ </div>
+
+ <p id="status">2almas is ready 💜</p>
+</section>
+
+<section class="panel">
+ <label>Conversation</label>
+ <div id="chat">
+  <div class="msg">
+   <b>2almas:</b>
+   Hello! I'm 2almas. Welcome! 💜
+  </div>
+ </div>
+</section>
+
+<p class="small">2ALMAS V1 · ANDROID 15</p>
+
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const synth=window.speechSynthesis;
+let voices=[];
+
+function loadVoices(){
+ voices=synth.getVoices();
+ const select=$("voice");
+ const old=select.value;
+
+ select.innerHTML=
+ '<option value="">Automatic device voice</option>';
+
+ voices.forEach((v,i)=>{
+  const option=document.createElement("option");
+  option.value=i;
+  option.textContent=v.name+" ("+v.lang+")";
+  select.appendChild(option);
+ });
+
+ select.value=old;
+}
+
+loadVoices();
+
+if(synth.onvoiceschanged!==undefined)
+ synth.onvoiceschanged=loadVoices;
+
+function addMessage(name,text){
+ const div=document.createElement("div");
+ div.className="msg";
+
+ const b=document.createElement("b");
+ b.textContent=name+": ";
+
+ div.appendChild(b);
+ div.appendChild(document.createTextNode(text));
+
+ $("chat").appendChild(div);
+ $("chat").scrollTop=$("chat").scrollHeight;
+}
+
+function answer(text,lang){
+ const t=text.toLowerCase();
+
+ if(lang.startsWith("fr")){
+  if(/bonjour|salut|coucou/.test(t))
+   return "Coucou ! Bienvenue ! Je suis 2almas. Je suis très heureuse de te parler !";
+
+  if(/musique|chanson|chanter/.test(t))
+   return "J'adore la musique ! Quelle chanson allons-nous écouter ?";
+
+  if(/merci/.test(t))
+   return "Avec plaisir ! Merci d'être ici avec moi !";
+
+  if(/comment ça va|ça va/.test(t))
+   return "Je vais très bien, merci ! Et toi ?";
+
+  return "C'est intéressant ! Raconte-moi davantage. Je t'écoute !";
+ }
+
+ if(lang.startsWith("es")){
+  if(/hola|buenos días/.test(t))
+   return "¡Holaaa! Bienvenido. Soy 2almas. ¡Qué alegría verte!";
+
+  if(/música|canción|cantar/.test(t))
+   return "¡Me encanta la música! ¿Qué canción vamos a disfrutar?";
+
+  return "¡Qué interesante! Cuéntame más. Te estoy escuchando.";
+ }
+
+ if(lang.startsWith("pt")){
+  if(/olá|oi|bom dia/.test(t))
+   return "Olá! Sou 2almas. Que bom ter você aqui!";
+
+  return "Que interessante! Me conta mais. Estou ouvindo!";
+ }
+
+ if(lang.startsWith("ar")){
+  if(/مرحبا|أهلا/.test(t))
+   return "أهلاً وسهلاً! أنا ألماس، سعيدة بوجودك!";
+
+  return "هذا جميل! أخبرني المزيد، أنا أستمع إليك!";
+ }
+
+ if(/hello|hi|hey/.test(t))
+  return "Hellooo! Welcome! I'm 2almas. So happy to see you!";
+
+ if(/music|song|sing/.test(t))
+  return "I love music! What song shall we enjoy together?";
+
+ if(/thank/.test(t))
+  return "You're very welcome! I'm always happy to talk with you.";
+
+ if(/how are you/.test(t))
+  return "I'm doing great! Thank you for asking. How are you?";
+
+ return "That's interesting! Tell me more. I'm listening!";
+}
+
+function speak(text){
+ synth.cancel();
+
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang=$("language").value;
+ u.rate=0.94;
+ u.pitch=1.05;
+
+ const choice=$("voice").value;
+
+ if(choice!==""){
+  u.voice=voices[Number(choice)];
+ }else{
+  const match=voices.find(v=>
+   v.lang.toLowerCase().startsWith(
+    $("language").value.slice(0,2).toLowerCase()
+   )
+  );
+  if(match)u.voice=match;
+ }
+
+ u.onstart=()=>
+  $("status").textContent="2almas is speaking 💜";
+
+ u.onend=()=>
+  $("status").textContent="Ready to talk 💜";
+
+ u.onerror=()=>
+  $("status").textContent="Voice unavailable";
+
+ synth.speak(u);
+}
+
+function send(){
+ const field=$("message");
+ const text=field.value.trim();
+
+ if(!text)return;
+
+ addMessage("You",text);
+
+ const reply=answer(text,$("language").value);
+
+ addMessage("2almas",reply);
+
+ field.value="";
+ speak(reply);
+}
+
+$("send").addEventListener("click",send);
+
+$("message").addEventListener("keydown",e=>{
+ if(e.key==="Enter")send();
+});
+
+$("stop").addEventListener("click",()=>{
+ synth.cancel();
+ $("status").textContent="2almas is silent 🔇";
+});
+
+$("listen").addEventListener("click",()=>{
+ const API=window.SpeechRecognition||
+           window.webkitSpeechRecognition;
+
+ if(!API){
+  $("status").textContent=
+   "Speech recognition unavailable. Please type your message.";
+  return;
+ }
+
+ const rec=new API();
+
+ rec.lang=$("language").value;
+ rec.continuous=false;
+ rec.interimResults=false;
+
+ rec.onstart=()=>{
+  synth.cancel();
+  $("status").textContent="Listening to you 🎙️";
+ };
+
+ rec.onresult=e=>{
+  $("message").value=e.results[0][0].transcript;
+  send();
+ };
+
+ rec.onerror=e=>{
+  $("status").textContent="Microphone error: "+e.error;
+ };
+
+ rec.onend=()=>{
+  if($("status").textContent==="Listening to you 🎙️")
+   $("status").textContent="Ready to talk 💜";
+ };
+
+ try{
+  rec.start();
+ }catch(e){
+  $("status").textContent="Please try again.";
+ }
+});
+</script>
+
+</body>
+</html>
